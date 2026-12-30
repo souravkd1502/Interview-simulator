@@ -1,0 +1,140 @@
+name: interview-simulator
+x-redis: &redis
+  image: redis:7-alpine
+  command: ["redis-server", "--appendonly", "yes"]
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: interview
+      POSTGRES_DB: interview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "interview"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: interview
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD}
+    volumes: [mongo:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  app-redis:
+    <<: *redis
+    volumes: [app-redis:/data]
+
+  livekit-redis:
+    <<: *redis
+    volumes: [livekit-redis:/data]
+
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: interview
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  minio:
+    image: chainguard/minio:latest
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: interview
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?Set MINIO_PASSWORD}
+    volumes: [minio:/data]
+
+  buckets:
+    image: amazon/aws-cli:2.27.49
+    depends_on: [minio]
+    environment:
+      AWS_ACCESS_KEY_ID: interview
+      AWS_SECRET_ACCESS_KEY: ${MINIO_PASSWORD:?Set MINIO_PASSWORD}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://minio:9000
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for attempt in 1 2 3 4 5; do
+          if aws s3api list-buckets >/dev/null; then break; fi
+          sleep 3
+        done
+        for bucket in uploads originals recordings reports; do
+          aws s3api head-bucket --bucket "$$bucket" 2>/dev/null ||
+            aws s3api create-bucket --bucket "$$bucket"
+        done
+
+  livekit:
+    build: .
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:7880/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      livekit-redis: { condition: service_healthy }
+    environment:
+      LIVEKIT_KEYS: "interview: ${LIVEKIT_SECRET:?Set LIVEKIT_SECRET}"
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+
+  egress:
+    image: livekit/egress:latest
+    depends_on:
+      livekit: { condition: service_healthy }
+      buckets: { condition: service_completed_successfully }
+    restart: on-failure:3
+    environment:
+      EGRESS_CONFIG_BODY: |
+        api_key: interview
+        api_secret: "${LIVEKIT_SECRET:?Set LIVEKIT_SECRET}"
+        ws_url: ws://livekit:7880
+        redis:
+          address: livekit-redis:6379
+        storage:
+          s3:
+            access_key: interview
+            secret: "${MINIO_PASSWORD:?Set MINIO_PASSWORD}"
+            endpoint: http://minio:9000
+            region: us-east-1
+            bucket: recordings
+            force_path_style: true
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [models:/root/.ollama]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres:
+  mongo:
+  minio:
+  rabbitmq:
+  app-redis:
+  livekit-redis:
+  models:

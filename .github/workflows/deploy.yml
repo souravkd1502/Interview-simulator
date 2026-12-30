@@ -1,0 +1,23 @@
+name: Deploy locally
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: local-compose
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: local
+    runs-on: [self-hosted, linux, local-compose]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Deploy to the runner's Docker engine
+        env:
+          LOCAL_ENV_FILE: ${{ vars.LOCAL_ENV_FILE }}
+        run: |
+          test -s "$LOCAL_ENV_FILE"
+          docker compose --env-file "$LOCAL_ENV_FILE" config --quiet
+          docker compose --env-file "$LOCAL_ENV_FILE" up --build --wait --wait-timeout 300
+          docker compose --env-file "$LOCAL_ENV_FILE" ps

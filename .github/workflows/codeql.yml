@@ -1,0 +1,29 @@
+name: CodeQL
+on:
+  workflow_call:
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: "35 3 * * 1"
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  packages: read
+jobs:
+  analyze:
+    if: github.event.repository.visibility == 'public' || vars.ENABLE_CODEQL == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"

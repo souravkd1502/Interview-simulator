@@ -1,0 +1,139 @@
+name: Pull request
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.paths.outputs.python }}
+      node: ${{ steps.paths.outputs.node }}
+      images: ${{ steps.paths.outputs.images }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check PR direction
+        env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE:scripts/pr-policy.mjs" > "$RUNNER_TEMP/pr-policy.mjs"
+          cd "$RUNNER_TEMP"
+          node --input-type=module <<'JS'
+          import { allowed } from "./pr-policy.mjs";
+          const { GITHUB_BASE_REF, GITHUB_HEAD_REF, SAME_REPO } = process.env;
+          if (!allowed(GITHUB_BASE_REF, GITHUB_HEAD_REF, SAME_REPO === "true")) {
+            throw Error("Open a feature PR into dev, then promote this repository's dev to main.");
+          }
+          JS
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only --no-renames "$BASE...$HEAD_SHA" > "$RUNNER_TEMP/paths"
+          changed() {
+            if grep -Eq "$2" "$RUNNER_TEMP/paths"; then
+              echo "$1=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$1=false" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          shared='^(\.github/|docker/|Dockerfile|docker-compose|\.env|\.dockerignore)'
+          changed python "$shared|^(services/python/|pyproject\.toml|uv\.lock)|\.pyi?$"
+          changed node "$shared|^(services/node/|package\.json|pnpm-)|\.[cm]?[jt]sx?$"
+          changed images "$shared|^(services/|scripts/|pyproject\.toml|uv\.lock|package\.json|pnpm-)"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/tools
+      - run: pnpm run lint:style
+
+  codeql:
+    if: github.event.repository.visibility == 'public' || vars.ENABLE_CODEQL == 'true'
+    permissions:
+      contents: read
+      security-events: write
+      packages: read
+      actions: read
+    uses: ./.github/workflows/codeql.yml
+
+  types:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/tools
+      - run: pnpm run types
+
+  pytest:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/tools
+      - run: uv run --locked --all-packages pytest
+
+  vitest:
+    needs: changes
+    if: needs.changes.outputs.node == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/tools
+      - run: pnpm test
+
+  images:
+    needs: changes
+    if: needs.changes.outputs.images == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - uses: docker/bake-action@v6
+        with:
+          source: .
+          files: docker-compose.yml
+          load: true
+          set: |
+            *.cache-from=type=gha
+            *.cache-to=type=gha,mode=max
+      - name: Verify LiveKit and initialize storage
+        run: |
+          docker compose up --no-build --wait --wait-timeout 90 livekit minio
+          docker compose run --rm buckets
+
+  gate:
+    name: Merge gate
+    if: always()
+    needs: [changes, lint, types, pytest, vitest, images, codeql]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          CODEQL: ${{ github.event.repository.visibility == 'public' || vars.ENABLE_CODEQL == 'true' }}
+        run: |
+          jq -e '
+            .changes.result == "success" and .lint.result == "success" and
+            .codeql.result == (if env.CODEQL == "true" then "success" else "skipped" end) and
+            (. as $jobs | {types:"python", pytest:"python", vitest:"node", images:"images"}
+              | to_entries | all(.[]; . as $job |
+                  $jobs[$job.key].result ==
+                    (if $jobs.changes.outputs[$job.value] == "true" then "success" else "skipped" end)))
+          ' <<< "$RESULTS"
