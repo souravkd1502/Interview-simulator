@@ -27,15 +27,21 @@ document new settings with safe example values in `.env.example`.
 ## Check changes
 
 `pnpm run lint` runs Ruff lint and formatting checks, strict mypy type
-checking, ESLint for JavaScript, and Prettier for supported files. The Git
-hook runs the same command before each commit. Keep uv and pnpm on PATH.
+checking, ESLint for JavaScript, and Prettier for supported files. Keep uv and
+pnpm on PATH. The pre-commit hook applies lint fixes and formatting to staged
+files and runs mypy across the repository. If files change, review the diff,
+stage the fixes and retry the commit.
 
-To apply formatting locally, run
+To run the same fixes across the repository, use
 
 ```sh
-uv run --locked --all-packages ruff format .
-pnpm exec prettier --write .
+uv run --locked --all-packages pre-commit run --all-files
 ```
+
+On pull requests, the lint job fails if it changes files. Download the
+`lint-fixes` artifact from the workflow run, extract `lint-fixes.patch` and
+run `git apply lint-fixes.patch` from the repository root to apply the changes.
+The types job reports mypy errors separately.
 
 ## Add a service
 

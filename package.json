@@ -8,7 +8,7 @@
   "scripts": {
     "lint": "pnpm run lint:style && pnpm run types",
     "lint:style": "uv run --locked --all-packages ruff check . && uv run --locked --all-packages ruff format --check . && eslint . && prettier --check .",
-    "types": "uv run --locked --all-packages mypy .",
+    "types": "uv run --locked --all-packages --all-extras mypy .",
     "test": "vitest run"
   },
   "devDependencies": {

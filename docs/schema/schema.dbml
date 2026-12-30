@@ -1,0 +1,338 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+Table users {
+  id uuid [primary key]
+  email varchar(320) [unique, not null]
+  password_hash text
+  display_name varchar(200) [not null]
+  role varchar(32) [not null, default: 'interviewee', note: 'interviewee | admin | reviewer']
+  status varchar(32) [not null, default: 'active', note: 'active | disabled | deleted']
+  deleted_at timestamptz
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table subjects {
+  id uuid [primary key]
+  code varchar(80) [unique, not null]
+  name varchar(200) [not null]
+  description text
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table topics {
+  id uuid [primary key]
+  subject_id uuid [not null]
+  code varchar(80) [not null]
+  name varchar(200) [not null]
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (subject_id, code) [unique, name: 'uq_topics_subject_code']
+  }
+}
+
+Table rubric_versions {
+  id uuid [primary key]
+  subject_id uuid
+  name varchar(200) [not null]
+  version integer [not null]
+  rubric_type varchar(32) [not null, note: 'interview | mcq | coding']
+  criteria jsonb [not null]
+  weights jsonb [not null]
+  prompt_version varchar(100) [not null]
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (subject_id, name, version) [unique, name: 'uq_rubrics_subject_name_version']
+  }
+}
+
+Table questions {
+  id uuid [primary key]
+  subject_id uuid [not null]
+  topic_id uuid
+  kind varchar(32) [not null, note: 'interview | mcq | coding']
+  difficulty varchar(32) [not null, note: 'beginner | intermediate | advanced']
+  status varchar(32) [not null, default: 'draft', note: 'draft | validated | active | flagged | retired']
+  source_refs jsonb [not null]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table question_versions {
+  id uuid [primary key]
+  question_id uuid [not null]
+  version integer [not null]
+  prompt text [not null]
+  content jsonb [not null]
+  answer_key jsonb
+  rubric_version_id uuid
+  generation_model varchar(200)
+  prompt_version varchar(100)
+  validation jsonb [not null]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (question_id, version) [unique, name: 'uq_question_versions']
+  }
+}
+
+Table sessions {
+  id uuid [primary key]
+  user_id uuid [not null]
+  subject_id uuid [not null]
+  mode varchar(32) [not null, note: 'interview | mcq | coding']
+  status varchar(32) [not null, default: 'created', note: 'created | in_progress | paused | submitted | scoring | completed | cancelled | failed']
+  level varchar(32) [not null]
+  duration_seconds integer
+  started_at timestamptz
+  submitted_at timestamptz
+  deadline_at timestamptz
+  configuration jsonb [not null]
+  checkpoint jsonb [not null]
+  livekit_room varchar(200)
+  recording_object_key varchar(1000)
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    user_id [name: 'ix_sessions_user_id']
+    status [name: 'ix_sessions_status']
+    subject_id [name: 'ix_sessions_subject_id']
+  }
+}
+
+Table session_questions {
+  id uuid [primary key]
+  session_id uuid [not null]
+  question_id uuid [not null]
+  question_version_id uuid [not null]
+  rubric_version_id uuid
+  position integer [not null]
+  follow_up_limit integer [not null, default: 0]
+  follow_up_count integer [not null, default: 0]
+  pinned_prompt text [not null]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (session_id, position) [unique, name: 'uq_session_question_position']
+    session_id [name: 'ix_session_questions_session_id']
+  }
+}
+
+Table answers {
+  id uuid [primary key]
+  session_id uuid [not null]
+  session_question_id uuid [unique, not null]
+  response_type varchar(32) [not null, note: 'voice | mcq | code']
+  transcript jsonb
+  selected_option integer
+  text_response text
+  audio_object_key varchar(1000)
+  submitted_at timestamptz [not null]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    session_id [name: 'ix_answers_session_id']
+  }
+}
+
+Table answer_scores {
+  id uuid [primary key]
+  answer_id uuid [unique, not null]
+  rubric_version_id uuid
+  model_name varchar(200)
+  model_version varchar(200)
+  prompt_version varchar(100)
+  score_0_5 numeric(3, 2)
+  mcq_correct boolean
+  criteria_scores jsonb [not null]
+  evidence jsonb [not null]
+  corrected boolean [not null, default: false]
+  correction_reason text
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    answer_id [name: 'ix_answer_scores_answer_id']
+  }
+}
+
+Table session_scores {
+  id uuid [primary key]
+  session_id uuid [unique, not null]
+  overall_score numeric(5, 2)
+  per_skill jsonb [not null]
+  strengths jsonb [not null]
+  gaps jsonb [not null]
+  recommendations jsonb [not null]
+  report_object_key varchar(1000)
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    session_id [name: 'ix_session_scores_session_id']
+  }
+}
+
+Table coding_submissions {
+  id uuid [primary key]
+  answer_id uuid [not null]
+  language varchar(80) [not null]
+  source_code text [not null]
+  status varchar(32) [not null, default: 'queued', note: 'queued | running | passed | failed | error | cancelled']
+  test_summary jsonb [not null]
+  execution_object_key varchar(1000)
+  started_at timestamptz
+  completed_at timestamptz
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    answer_id [name: 'ix_coding_submissions_answer_id']
+  }
+}
+
+Table consents {
+  id uuid [primary key]
+  user_id uuid [not null]
+  session_id uuid
+  consent_type varchar(32) [not null, note: 'recording | privacy']
+  granted boolean [not null]
+  retention_days integer [not null]
+  granted_at timestamptz [not null]
+  withdrawn_at timestamptz
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table flags {
+  id uuid [primary key]
+  user_id uuid [not null]
+  session_id uuid
+  question_id uuid
+  answer_id uuid
+  reason text [not null]
+  status varchar(32) [not null, default: 'open', note: 'open | reviewing | resolved | dismissed']
+  resolved_by uuid
+  resolved_at timestamptz
+  resolution text
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    status [name: 'ix_flags_status']
+  }
+}
+
+Table audit_events {
+  id uuid [primary key]
+  actor_user_id uuid
+  session_id uuid
+  event_type varchar(100) [not null]
+  event_data jsonb [not null]
+  model_name varchar(200)
+  model_version varchar(200)
+  prompt_version varchar(100)
+  rubric_version_id uuid
+  ip_address varchar(64)
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    session_id [name: 'ix_audit_events_session_id']
+    event_type [name: 'ix_audit_events_event_type']
+    created_at [name: 'ix_audit_events_created_at']
+  }
+}
+
+Table outbox_events {
+  id uuid [primary key]
+  aggregate_type varchar(64) [not null]
+  aggregate_id uuid [not null]
+  event_type varchar(100) [not null]
+  payload jsonb [not null]
+  published_at timestamptz
+  attempts integer [not null, default: 0]
+  available_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  created_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamptz [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (published_at, available_at) [name: 'ix_outbox_events_unpublished']
+    (aggregate_type, aggregate_id) [name: 'ix_outbox_events_aggregate']
+  }
+}
+
+// --- Relationships ---
+
+// Subjects & Topics
+Ref: topics.subject_id > subjects.id [delete: cascade]
+Ref: rubric_versions.subject_id > subjects.id [delete: set null]
+
+// Questions & Versions
+Ref: questions.subject_id > subjects.id [delete: restrict]
+Ref: questions.topic_id > topics.id [delete: set null]
+Ref: question_versions.question_id > questions.id [delete: cascade]
+Ref: question_versions.rubric_version_id > rubric_versions.id [delete: set null]
+
+// Sessions & Session Questions
+Ref: sessions.user_id > users.id [delete: cascade]
+Ref: sessions.subject_id > subjects.id [delete: restrict]
+Ref: session_questions.session_id > sessions.id [delete: cascade]
+Ref: session_questions.question_id > questions.id [delete: restrict]
+Ref: session_questions.question_version_id > question_versions.id [delete: restrict]
+Ref: session_questions.rubric_version_id > rubric_versions.id [delete: set null]
+
+// Answers, Coding Submissions & Scoring
+Ref: answers.session_id > sessions.id [delete: cascade]
+Ref: answers.session_question_id - session_questions.id [delete: cascade] // one-to-one
+Ref: answer_scores.answer_id - answers.id [delete: cascade] // one-to-one
+Ref: answer_scores.rubric_version_id > rubric_versions.id [delete: set null]
+Ref: session_scores.session_id - sessions.id [delete: cascade] // one-to-one
+Ref: coding_submissions.answer_id > answers.id [delete: cascade]
+
+// Consents, Flags & Auditing
+Ref: consents.user_id > users.id [delete: cascade]
+Ref: consents.session_id > sessions.id [delete: cascade]
+Ref: flags.user_id > users.id [delete: cascade]
+Ref: flags.session_id > sessions.id [delete: set null]
+Ref: flags.question_id > questions.id [delete: set null]
+Ref: flags.answer_id > answers.id [delete: set null]
+Ref: flags.resolved_by > users.id [delete: set null]
+Ref: audit_events.actor_user_id > users.id [delete: set null]
+Ref: audit_events.session_id > sessions.id [delete: set null]
+Ref: audit_events.rubric_version_id > rubric_versions.id [delete: set null]
+
+// --- Sample Records ---
+
+Records users(id, email, display_name, role, status) {
+  '00000000-0000-0000-0000-000000000001', 'alice@example.com', 'Alice', 'admin', 'active'
+  '00000000-0000-0000-0000-000000000002', 'bob@example.com', 'Bob', 'interviewee', 'active'
+  '00000000-0000-0000-0000-000000000003', 'carol@example.com', 'Carol', 'reviewer', 'active'
+}
+
+Records subjects(id, code, name, active) {
+  '10000000-0000-0000-0000-000000000001', 'sys-design', 'System Design', true
+  '10000000-0000-0000-0000-000000000002', 'dsa', 'Data Structures & Algorithms', true
+}
+
+Records topics(id, subject_id, code, name, active) {
+  '20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'caching', 'Caching Strategies', true
+  '20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'graphs', 'Graph Traversal', true
+}
+
+Records sessions(id, user_id, subject_id, mode, status, level) {
+  '30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'interview', 'in_progress', 'intermediate'
+}

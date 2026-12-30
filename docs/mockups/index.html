@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interview Simulator · UX mockups</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --ink: #191934;
+        --muted: #62647b;
+        --blue: #5343da;
+        --line: #dddfea;
+        --wash: #f6f6fc;
+        --lav: #ece9ff;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+        background: var(--wash);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+
+      h1,
+      h2,
+      .brand {
+        letter-spacing: -0.04em;
+        line-height: 1.16;
+      }
+
+      h1 {
+        font-size: clamp(32px, 3vw, 44px);
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      h3 {
+        font-size: 17px;
+      }
+
+      p,
+      small,
+      .muted {
+        color: var(--muted);
+      }
+
+      small {
+        font-size: 13px;
+      }
+
+      a,
+      button {
+        cursor: pointer;
+        color: var(--blue);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--ink);
+        font-weight: 600;
+        border-radius: 11px;
+        padding: 11px 18px;
+        min-height: 46px;
+      }
+
+      button:hover,
+      .button:hover {
+        background: var(--wash);
+        text-decoration: none;
+        border-color: #b1abd9;
+      }
+
+      .primary {
+        background: var(--blue);
+        color: white;
+        border-color: transparent;
+      }
+
+      .primary:hover {
+        background: #4333bd;
+      }
+
+      .link {
+        border: 0;
+        background: none;
+        padding: 0;
+        min-height: 32px;
+        color: var(--blue);
+      }
+
+      .link:hover {
+        background: none;
+        text-decoration: underline;
+      }
+
+      .danger {
+        color: #ae2545;
+      }
+
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        display: block;
+      }
+
+      input:not([type="checkbox"], [type="radio"]),
+      select,
+      textarea {
+        display: block;
+        background: white;
+        padding: 13px 14px;
+        border-radius: 10px;
+        border: 1px solid #cfd1df;
+        width: 100%;
+        margin-top: 7px;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 400;
+      }
+
+      input::placeholder {
+        color: #77798b;
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: var(--blue);
+        flex-shrink: 0;
+      }
+
+      :focus-visible {
+        outline: 3px solid #9186fa;
+        outline-offset: 3px;
+      }
+
+      svg {
+        vertical-align: middle;
+        flex: none;
+      }
+
+      .row,
+      .between,
+      .brand,
+      nav,
+      header,
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .between,
+      header {
+        justify-content: space-between;
+      }
+
+      .check {
+        font-weight: 400;
+        gap: 9px;
+        flex-wrap: nowrap;
+      }
+
+      .stack {
+        grid-template-columns: minmax(0, 1fr);
+        display: grid;
+        gap: 20px;
+        align-content: start;
+        min-width: 0;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 750;
+        gap: 9px;
+        color: var(--ink);
+        flex-wrap: nowrap;
+      }
+
+      .brand:hover {
+        text-decoration: none;
+      }
+
+      .auth {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        background: white;
+        min-height: 100dvh;
+        padding: 20px;
+      }
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px 4vw 10px;
+      }
+
+      .entry {
+        width: min(100%, 410px);
+        margin: 44px auto;
+      }
+
+      .entry h1 {
+        margin-bottom: 10px;
+      }
+
+      .entry p {
+        font-size: 16px;
+      }
+
+      .full {
+        width: 100%;
+        min-height: 50px;
+      }
+
+      .divider {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .divider:before,
+      .divider:after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+
+      .center {
+        text-align: center;
+      }
+
+      .password {
+        position: relative;
+      }
+
+      .password button {
+        position: absolute;
+        right: 8px;
+        bottom: 3px;
+        padding: 8px;
+        border: 0;
+        min-height: 42px;
+        color: var(--muted);
+      }
+
+      .hero {
+        background: linear-gradient(155deg, #e9e5ff, #c3bafa 58%, #e4deff);
+        border-radius: 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+        padding: 5% 0;
+        color: #201b50;
+      }
+
+      .art {
+        width: 100%;
+        height: min(55vh, 45vw);
+        min-height: 315px;
+        overflow: visible;
+      }
+
+      .slide {
+        width: 85%;
+        text-align: center;
+        z-index: 1;
+      }
+
+      .slide h2 {
+        font-size: clamp(27px, 2.5vw, 40px);
+      }
+
+      .slide p {
+        max-width: 400px;
+        font-size: 17px;
+        margin: auto;
+        color: #413969;
+      }
+
+      .dots {
+        display: flex;
+        gap: 9px;
+        justify-content: center;
+        margin-top: 26px;
+      }
+
+      .dots button {
+        padding: 0;
+        width: 10px;
+        min-height: 10px;
+        border: none;
+        border-radius: 9px;
+        background: #a59ad7;
+      }
+
+      .dots .active {
+        width: 30px;
+        background: var(--blue);
+      }
+
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 5vw;
+      }
+
+      nav a {
+        padding: 9px 13px;
+        color: var(--muted);
+        border-radius: 9px;
+      }
+
+      nav a.active,
+      .pill,
+      .icon {
+        background: var(--lav);
+        color: #4835bf;
+      }
+
+      main {
+        max-width: 1110px;
+        padding: 44px 26px;
+        margin: auto;
+      }
+
+      .narrow {
+        max-width: 800px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .card {
+        background: white;
+        border: 1px solid var(--line);
+        padding: clamp(20px, 3vw, 34px);
+        border-radius: 20px;
+        box-shadow: 0 4px 12px #21124f04;
+        min-width: 0;
+      }
+
+      .feature {
+        background: linear-gradient(115deg, #e6e0ff, #d1caff);
+        border-color: #d3cdfa;
+      }
+
+      .icon {
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        width: 50px;
+        height: 50px;
+      }
+
+      .pill {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .good {
+        color: #106451;
+        background: #ddf7ef;
+      }
+
+      .item {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+
+      .item:last-child {
+        border: none;
+      }
+
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border: 1px solid var(--line);
+        padding: 17px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .option:has(:checked) {
+        border-color: var(--blue);
+        background: var(--lav);
+      }
+
+      .stage {
+        background: radial-gradient(ellipse at center, #403578, #19182f 75%);
+        color: white;
+        border-radius: 20px;
+        padding: 32px;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        min-height: 310px;
+        gap: 22px;
+        text-align: center;
+      }
+
+      .stage h2 {
+        max-width: 580px;
+        line-height: 1.4;
+      }
+
+      .stage small {
+        color: #e0dcff;
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      textarea.code {
+        font-family: Consolas, monospace;
+        color: #eeecff;
+        background: #181730;
+        line-height: 1.8;
+      }
+
+      meter {
+        width: 100%;
+        height: 20px;
+        accent-color: var(--blue);
+      }
+
+      dialog {
+        border: 0;
+        border-radius: 20px;
+        padding: 30px;
+        color: var(--ink);
+        width: min(92%, 450px);
+        box-shadow: 0 20px 90px #10094430;
+      }
+
+      dialog::backdrop {
+        background: #16132e70;
+      }
+
+      footer {
+        padding: 10px 5vw 30px;
+      }
+
+      #notice {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: white;
+        padding: 12px 22px;
+        border-radius: 12px;
+        z-index: 4;
+      }
+
+      #notice:empty {
+        display: none;
+      }
+
+      @media (max-width: 880px) {
+        .hero {
+          display: none;
+        }
+
+        .auth {
+          display: block;
+          padding: 0;
+        }
+
+        .left {
+          min-height: 100dvh;
+          padding: 28px 6vw;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        nav {
+          order: 3;
+          width: 100%;
+          overflow: auto;
+          flex-wrap: nowrap;
+          gap: 0;
+        }
+
+        nav a {
+          white-space: nowrap;
+        }
+
+        main {
+          padding: 26px 5vw;
+        }
+
+        .stage {
+          padding: 20px;
+        }
+
+        .brand {
+          font-size: 19px;
+        }
+      }
+
+      @media (max-width: 550px) {
+        .card {
+          padding: 18px;
+        }
+
+        .between > *,
+        .row > *,
+        form label,
+        input,
+        select,
+        textarea,
+        .stage {
+          min-width: 0;
+          max-width: 100%;
+          overflow-wrap: anywhere;
+        }
+
+        header .row {
+          margin-left: auto;
+        }
+      }
+
+      @media print {
+        header,
+        footer,
+        button,
+        .button,
+        #notice,
+        dialog {
+          display: none !important;
+        }
+
+        main {
+          padding: 0;
+        }
+
+        .card {
+          break-inside: avoid;
+          box-shadow: none;
+        }
+
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="app"></div>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div id="notice" role="status"></div>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const app = $("#app"),
+        modal = $("#modal");
+      const escapeText = (value) =>
+        String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const icons = {
+        eye: '<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+        mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>',
+        test: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 2 2 4-4M8 16h8"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+        exit: '<path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/>',
+        flag: '<path d="M5 22V4q4-3 8 0t7 0v10q-4 3-8 0t-7 0"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>',
+      };
+      const icon = (key, size = 19) =>
+        `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[key]}</svg>`;
+      const brand = `<a class="brand" href="#login"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#5343da"/><path d="M9 17v5m5-10v14m5-19v24m5-18v12m5-9v6" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>Interview Simulator</a>`;
+      const action = (label, id, style = "") =>
+        `<button type="button" class="${style}" data-action="${id}">${label}</button>`;
+      const link = (label, page, style = "") =>
+        `<a href="#${page}" class="${style}">${label}</a>`;
+      const next = (label, page) => link(label, page, "button primary");
+      const google = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M23 12.3q0-1.1-.2-2.3H12v4.5h6.2a5.5 5.5 0 0 1-2.3 3.4v3h3.8c2.1-2 3.3-5 3.3-8.6"/><path fill="#34a853" d="M12 23.5c3.1 0 5.7-1 7.7-2.6l-3.8-3a7 7 0 0 1-10.4-3.7H1.6v3A11.5 11.5 0 0 0 12 23.5"/><path fill="#fbbc05" d="M5.5 14.2a7 7 0 0 1 0-4.4v-3H1.6a11.5 11.5 0 0 0 0 10.4z"/><path fill="#ea4335" d="M12 5a7 7 0 0 1 4.8 1.9l3.4-3.4A11.5 11.5 0 0 0 1.6 6.8l3.9 3A7 7 0 0 1 12 5"/></svg>`;
+      // The illustration scales independently from the surrounding form.
+      const art = `<svg class="art" aria-hidden="true" viewBox="0 0 600 500">
+<defs>
+<linearGradient id="metal"><stop stop-color="#8d7ce7"/><stop offset=".17" stop-color="#f7f3ff"/><stop offset=".36" stop-color="#fffefa"/><stop offset=".69" stop-color="#d0c5ff"/><stop offset=".88" stop-color="#9482eb"/><stop offset="1" stop-color="#5541ca"/></linearGradient>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#9c90ff"/><stop offset="1" stop-color="#4031b8"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fffbef"/><stop offset="1" stop-color="#f6efff" stop-opacity=".3"/></radialGradient>
+<path id="star" d="M0-22Q2-2 18 0Q2 2 0 22Q-2 2-18 0Q-2-2 0-22" fill="#fff"/>
+</defs>
+<circle cx="300" cy="225" r="204" fill="url(#halo)"/>
+<g fill="none" stroke="white" opacity=".58">
+${Array.from({ length: 14 }, (_, i) => `<path d="M-200 ${178 + i * 10} C95 ${35 + i * 15} 127 ${441 - i * 8} 317 238 S585 ${71 + i * 16} 813 ${218 + i * 6}"/>`).join("")}
+</g>
+<g stroke="#6754e8" stroke-width="7" stroke-linecap="round">${[14, 40, 78, 35, 60, 15, 30, 60, 98, 44, 18].map((h, i) => `<path d="M${i < 6 ? 55 + i * 14 : 383 + i * 14} ${243 - h / 2}v${h}"/>`).join("")}</g>
+<use href="#star" x="142" y="108"/><use href="#star" x="463" y="150"/><use href="#star" transform="translate(416 345) scale(.7)"/>
+<ellipse cx="300" cy="453" rx="136" ry="13" fill="#5142be" opacity=".16"/>
+<path d="M205 431q2-14 95-14t95 14v10q0 14-95 14t-95-14Z" fill="url(#base)"/>
+<ellipse cx="300" cy="431" rx="95" ry="15" fill="url(#metal)"/>
+<rect x="282" y="308" width="36" height="125" rx="9" fill="url(#metal)"/>
+<path d="M180 201v38a120 120 0 0 0 240 0v-38" fill="none" stroke="#4533ae" stroke-width="26" stroke-linecap="round"/>
+<path d="M180 201v38a120 120 0 0 0 240 0v-38" fill="none" stroke="#9281ff" stroke-width="14" stroke-linecap="round"/>
+<g transform="rotate(13 300 220)">
+<rect x="210" y="49" width="180" height="275" rx="90" fill="#5040b9"/>
+<rect x="210" y="43" width="180" height="275" rx="90" fill="url(#metal)"/>
+<g stroke="#322875" stroke-width="11" stroke-linecap="round">
+${[40, 57, 65, 68, 68, 68].map((w, i) => `<path d="M${300 - w} ${81 + i * 22}H284 M316 ${81 + i * 22}H${300 + w}"/>`).join("")}</g>
+<rect x="210" y="212" width="180" height="21" rx="6" fill="url(#base)"/>
+<circle cx="300" cy="267" r="19" fill="#4936b1"/><circle cx="300" cy="267" r="12" fill="#b1fbe7"/>
+</g>
+<g fill="url(#metal)" stroke="#5040ba" stroke-width="4"><circle cx="180" cy="212" r="18"/><circle cx="420" cy="212" r="18"/></g>
+</svg>`;
+      const slides = [
+        [
+          "Practice out loud.",
+          "Answer spoken questions, work through follow-ups and get feedback on your delivery.",
+        ],
+        [
+          "Test your knowledge.",
+          "Choose a topic and try a timed quiz. Review the reasoning behind every answer.",
+        ],
+        [
+          "See how you’re improving.",
+          "Compare past attempts and find the skills to practice next.",
+        ],
+      ];
+      function showSlide(i) {
+        $("#slide").innerHTML =
+          `<h2>${slides[i][0]}</h2><p>${slides[i][1]}</p><div class="dots">${slides.map(([title], j) => action(`<span hidden>${title}</span>`, "slide:" + j, i === j ? "active" : "").replace('type="button"', `type="button" aria-label="${title}"`)).join("")}</div>`;
+      }
+      const roles = action("Explore mockups", "roles", "link");
+      function auth(page) {
+        const signup = page === "signup",
+          reset = page === "reset",
+          out = page === "logout";
+        const [title, copy] = signup
+          ? ["Create your account", "Create a profile to track your practice."]
+          : reset
+            ? [
+                "Reset your password",
+                "Enter your email to preview the reset flow.",
+              ]
+            : out
+              ? [
+                  "You’re logged out",
+                  "Your practice history will be here when you return.",
+                ]
+              : ["Welcome back", "Log in to continue your interview practice."];
+        return `<div class="auth"><div class="left">${brand}<section class="entry stack"><div><h1>${title}</h1><p>${copy}</p></div>
+${
+  out
+    ? next("Log in again", "login")
+    : `<form class="stack" data-form="${page}">
+${reset ? "" : action(google + " Continue with Google", "sso", "full") + '<div class="divider">or</div>'}
+${signup ? '<label>Full name<input required placeholder="Alex Morgan" autocomplete="off"></label>' : ""}
+<label>Email address<input required type="email" placeholder="you@example.com" autocomplete="off"></label>
+${reset ? "" : `<div><label for="password">Password</label><div class="password"><input required id="password" type="password" placeholder="${signup ? "At least 8 characters" : "Enter your password"}" minlength="${signup ? 8 : 1}" autocomplete="new-password">${action(icon("eye"), "eye")}</div></div>`}
+${signup || reset ? "" : `<div class="between"><label class="check"><input type="checkbox">Remember me</label>${link("Forgot password?", "reset")}</div>`}
+<button class="primary full">${signup ? "Sign up" : reset ? "Send reset link" : "Log in"} ${icon("arrow")}</button></form>
+<div class="center">${signup ? "Already have an account? " + link("Log in", "login") : reset ? link("Back to log in", "login") : "Don’t have an account? " + link("Sign up", "signup")}</div>`
+}
+</section><div class="between"><small>Prototype · Use sample details</small>${roles}</div></div>
+<aside class="hero">${art}<div class="slide" id="slide"></div></aside></div>`;
+      }
+
+      const subjects = {
+        Python: ["Fundamentals", "Algorithms", "Web Development"],
+        JavaScript: ["Fundamentals", "Algorithms", "Web Development"],
+        "System Design": ["Architecture", "Databases", "Distributed Systems"],
+      };
+      const questions = {
+        Python: [
+          [
+            "Which type stores unique items?",
+            ["list", "tuple", "set", "str"],
+            2,
+            "A set keeps one copy of each distinct, hashable item.",
+          ],
+          [
+            "Which structure supports first-in, first-out traversal?",
+            ["Queue", "Stack", "Heap", "Set"],
+            0,
+            "A queue removes the oldest pending item first.",
+          ],
+          [
+            "Which HTTP status indicates a missing resource?",
+            ["200", "301", "401", "404"],
+            3,
+            "404 means the server could not find the requested resource.",
+          ],
+        ],
+        JavaScript: [
+          [
+            "Which declaration creates a block-scoped binding that can be reassigned?",
+            ["const", "let", "var", "import"],
+            1,
+            "let allows reassignment within its block scope.",
+          ],
+          [
+            "Which method removes the last array element?",
+            ["shift()", "push()", "pop()", "unshift()"],
+            2,
+            "pop removes and returns the final element.",
+          ],
+          [
+            "Which browser API makes an HTTP request?",
+            ["fetch()", "focus()", "alert()", "history.back()"],
+            0,
+            "fetch returns a promise for a response.",
+          ],
+        ],
+        "System Design": [
+          [
+            "What distributes requests across servers?",
+            ["Index", "Load balancer", "Replica log", "Object store"],
+            1,
+            "A load balancer routes requests to available servers.",
+          ],
+          [
+            "What can speed up repeated lookups by a specific column?",
+            ["A backup", "A full scan", "An index", "A trigger"],
+            2,
+            "An index helps locate matching rows without reading the entire table.",
+          ],
+          [
+            "What protects against duplicate effects when retrying a payment?",
+            [
+              "Longer timeout",
+              "Compression",
+              "Larger cache",
+              "Idempotency key",
+            ],
+            3,
+            "A stable key lets a service recognize a repeated request.",
+          ],
+        ],
+      };
+      const prompts = {
+        Python: [
+          "When would you use a set instead of a list?",
+          "How would you handle duplicate records while preserving their order?",
+          "How would your approach change for a large input?",
+        ],
+        JavaScript: [
+          "How does a closure work in JavaScript?",
+          "Can you give an example involving a callback?",
+          "What changes if the captured value is reassigned?",
+        ],
+        "System Design": [
+          "How would you design a URL shortener?",
+          "How would you prevent duplicate short codes?",
+          "How would you scale reads across regions?",
+        ],
+      };
+      const skills = [
+        "Technical correctness",
+        "Depth and reasoning",
+        "Completeness",
+        "Clarity of communication",
+      ];
+      let subject = "Python",
+        level = "Intermediate",
+        duration = "15",
+        topic = "All topics",
+        count = 3;
+      let role = "Candidate",
+        page,
+        slide = 0,
+        step = 0,
+        answers = [],
+        bank = [],
+        paused = true,
+        remaining = 0,
+        timer,
+        toast;
+      let attempts = [
+        {
+          subject: "Python",
+          kind: "Interview",
+          score: 84,
+          date: "Dec 28",
+          level: "Intermediate",
+        },
+        {
+          subject: "System Design",
+          kind: "MCQ",
+          score: 67,
+          date: "Dec 24",
+          level: "Beginner",
+        },
+        {
+          subject: "JavaScript",
+          kind: "Interview",
+          score: 80,
+          date: "Dec 19",
+          level: "Intermediate",
+        },
+        {
+          subject: "Python",
+          kind: "MCQ",
+          score: 67,
+          date: "Dec 12",
+          level: "Beginner",
+        },
+      ];
+      const choices = (name, items, value) =>
+        `<label>${name}<select name="${name}">${items.map((x) => `<option ${String(x) === String(value) ? "selected" : ""}>${escapeText(x)}</option>`).join("")}</select></label>`;
+      const heading = (title, description = "") =>
+        `<div><h1>${title}</h1>${description ? `<p>${description}</p>` : ""}</div>`;
+      const flag = (label = "Flag question") =>
+        action(icon("flag", 16) + label, "flag", "link");
+      const wave = `<svg width="168" height="68" viewBox="0 0 168 68" aria-hidden="true">${[6, 14, 24, 17, 39, 58, 27, 14, 37, 62, 35, 20, 47, 28, 14, 23, 7].map((h, i) => `<path d="M${4 + i * 10} ${34 - h / 2}v${h}" stroke="#b8aaff" stroke-width="5" stroke-linecap="round"/>`).join("")}</svg>`;
+      function historyRows(limit) {
+        return attempts
+          .slice(0, limit)
+          .map(
+            (a, i) =>
+              `<div class="between item"><div class="row">${icon(a.kind === "MCQ" ? "test" : "mic", 22)}<div><strong>${a.subject} · ${a.kind}</strong><br><small>${a.level} · ${a.date}</small></div></div><div class="row"><strong>${a.score}%</strong>${link("View report", "report/" + i)}</div></div>`,
+          )
+          .join("");
+      }
+      function home() {
+        return `${heading("Welcome back, Maya", "What would you like to practice today?")}
+${paused ? `<div class="card between"><div><strong>Paused · ${saved.subject} interview</strong><br><small>Question ${saved.step + 1} of 3 · ${saved.level}</small></div>${action("Resume interview", "resume")}</div>` : ""}
+<div class="grid">
+<section class="card feature stack"><span class="icon">${icon("mic", 26)}</span><div><h2>Mock interview</h2><p>Talk through your answers with an AI interviewer. Get feedback on reasoning and clarity.</p></div><div>${next("Set up interview", "interview")}</div></section>
+<section class="card stack"><span class="icon">${icon("test", 26)}</span><div><h2>Multiple-choice test</h2><p>Practice one topic or mix several in a timed test. Review each answer after submission.</p></div><div>${link("Set up test", "test", "button")}</div></section></div>
+<section class="card"><div class="between"><h2>Recent attempts</h2>${link("View history", "history")}</div>${historyRows(3)}</section>`;
+      }
+      function setup(test) {
+        return `${heading(test ? "Set up your test" : "Set up your interview", test ? "Each correct answer earns one point. Skipping a question costs nothing." : "You’ll answer by voice with your camera on. Video doesn’t affect your score.")}
+<form data-form="${test ? "test" : "interview"}" class="card stack">
+${choices("Subject", Object.keys(subjects), subject)}
+${test ? choices("Topic", ["All topics", ...subjects[subject]], topic) : ""}
+${choices(test ? "Difficulty" : "Level", ["Beginner", "Intermediate", "Advanced"], level)}
+${test ? choices("Questions", topic === "All topics" ? [2, 3] : [1], count) : choices("Duration", ["15 minutes", "30 minutes", "45 minutes"], duration + " minutes")}
+${test ? "<p>Allow one minute per question. This preview uses a short sample bank.</p>" : '<label>Optional resume or job description<input type="file" accept=".pdf,.txt,.docx"></label><small>Sample attachment only. Files stay on your device.</small>'}
+<div class="between">${link("Cancel", "home")}<button class="primary">${test ? "Start timed test" : "Check devices"} ${icon("arrow")}</button></div></form>`;
+      }
+      function devices() {
+        return `${heading("Before you join", subject + " · " + level + " · " + duration + " minutes")}
+<form data-form="devices" class="card stack">
+<div class="stage">${icon("user", 80)}<strong>Camera preview</strong><small>Simulated devices · Camera and microphone off</small></div>
+<div class="between"><span class="pill good">✓ Camera ready</span><span class="pill good">✓ Microphone ready</span><span class="pill good">✓ Connected</span>${action("Retest", "retest", "link")}</div>
+<label class="check"><input type="checkbox" required>I agree to use my camera and microphone and have my speech transcribed for grading.</label>
+<label class="check"><input type="checkbox" name="record">Allow audio and video recording for playback and human review.</label>
+<small>Sample policy · Recordings are kept for 30 days. Request deletion in Account. This preview uses simulated media.</small>
+<div class="between">${link("Back", "interview")}<button class="primary">Join interview</button></div></form>`;
+      }
+      let recorded = false;
+      const coding = () => subject !== "System Design";
+      const clock = `<span class="pill">${icon("clock", 16)} <span id="clock"></span></span>`;
+      function live() {
+        return `<div class="between"><h2>${subject} interview</h2>${clock}</div>
+<div class="stage"><span class="pill">AI interviewer · ${step === 0 ? "Question 1 of 3" : step === 1 ? "Follow-up 1 of 2" : "Question 3 of 3"}</span>${wave}<h2>${prompts[subject][step]}</h2>
+${action("Replay spoken question", "speak")}</div>
+<div class="between"><span class="pill good">${icon("mic", 16)} Voice & camera · Simulated</span>${flag()}${action("Pause & leave", "pause")}</div>
+<div class="card between"><div><strong>Answer out loud</strong><br><small>Use a sample answer to advance the mockup.</small></div>${action(step < 2 ? "Finish answer" : coding() ? "Continue to coding" : "Submit interview", step < 2 ? "answer" : coding() ? "code" : "finish", "primary")}</div>`;
+      }
+      function editor() {
+        return `<div class="between"><h1>Live coding</h1>${clock}</div><div class="card stack">
+<h2>Remove duplicate values</h2><p>Return the unique integers in their original order. Explain your approach out loud.</p>
+${choices("Language", ["Python", "JavaScript"], subject)}
+<label>Code<textarea rows="8" spellcheck="false" class="code"></textarea></label>
+<small>Sandbox preview · 2 seconds · 128 MB · Network disabled</small><div class="row">${action("Run sample", "run")}<output id="result">Input [3, 1, 3] · Expected [3, 1]</output></div>
+<div class="between">${action("Hear follow-up", "follow")} ${action("Submit interview", "finish", "primary")}</div></div>`;
+      }
+      const sampleCode = {
+        Python: "def unique(values):\n    return list(dict.fromkeys(values))",
+        JavaScript:
+          "function unique(values) {\n  return [...new Set(values)];\n}",
+      };
+      function quiz() {
+        const [prompt, options] = bank[step];
+        return `<div class="between"><strong>${subject} · ${level}</strong>${clock}</div>
+<div class="card stack"><div class="between"><span class="pill">Question ${step + 1} of ${count}</span>${flag()}</div>
+<h2>${prompt}</h2>${options.map((x, i) => `<label class="option"><input type="radio" name="answer" value="${i}" ${answers[step] === i ? "checked" : ""}>${x}</label>`).join("")}
+<div class="between">${step ? action("Previous", "previous") : "<small>One correct answer</small>"}${action(step === count - 1 ? "Review test" : "Next question", "advance", "primary")}</div></div>`;
+      }
+      function review() {
+        return `<div class="between"><h1>Review your test</h1>${clock}</div><div class="card">${bank.map(([q, options], i) => `<div class="between item"><div>${q}<br><small>${options[answers[i]] || "Skipped"}</small></div>${action("Edit", "edit:" + i, "link")}</div>`).join("")}</div><div class="between"><p>${answers.filter((x) => x !== undefined).length} of ${count} answered</p>${action("Submit test", "submit", "primary")}</div>`;
+      }
+      function report() {
+        const index = Number(location.hash.split("/")[1] || 0);
+        const a = attempts[index] || attempts[0];
+        const test = a.kind === "MCQ";
+        const items = a.bank || questions[a.subject];
+        const selected = a.answers || [2, 0, 0];
+        const design = a.subject === "System Design";
+        const evidence = design
+          ? "I’d put a cache in front of the lookup service for popular links."
+          : a.subject === "Python"
+            ? "I’d use a set to check if I’ve seen a value, and append new values to a list."
+            : "The callback can still access variables from the function that created it.";
+        const gap = design
+          ? "Explain how you would invalidate cached links."
+          : a.subject === "Python"
+            ? "Explain how memory grows with the number of distinct elements."
+            : "Show how a change to the captured variable affects the callback.";
+        const scores =
+          !a.weights && a.score === 80 ? [4, 4, 4, 4] : [5, 4, 3, 4];
+        return `<div class="between">${heading(a.subject + " " + a.kind + " report", a.date + " · " + a.level)}${action("Print / Save PDF", "print")}</div>
+<div class="card feature"><div class="between"><h1>${a.score}%</h1><strong>${test ? selected.filter((x, i) => x === items[i][2]).length + " of " + items.length + " correct" : (a.score / 20).toFixed(2) + " / 5 weighted score"}</strong></div>
+${test ? "One point per correct answer. Skipped and incorrect answers earn zero." : "Sample feedback · Only the content and clarity of your answer count."}</div>
+${
+  test
+    ? `<section class="card"><h2>Topic breakdown</h2>${items.map((q, i) => `<div class="between item"><strong>${subjects[a.subject][questions[a.subject].indexOf(q)]}</strong><span>${q[2] === selected[i] ? "1 / 1 · Correct" : "0 / 1 · Review"}</span></div>`).join("")}</section>
+<h2>Answer explanations</h2>${items.map(([q, options, key, why], i) => `<section class="card"><h3>${i + 1}. ${q}</h3><p>Your answer · ${options[selected[i]] ?? "Skipped"}</p><strong>Correct answer · ${options[key]}</strong><p>${why}</p>${flag("Flag question or grade")}</section>`).join("")}`
+    : `<div class="grid"><section class="card"><h2>Skill scores</h2>${skills.map((s, i) => `<div class="item"><div class="between">${s} · ${(a.weights || [40, 25, 20, 15])[i]}% <strong>${scores[i]}/5</strong></div><meter aria-label="${s}" value="${scores[i]}" max="5"></meter></div>`).join("")}</section>
+<section class="card"><h2>What went well</h2><p>You chose a relevant example and described your approach clearly.</p><h3>Next practice goal</h3><p>${gap}</p>${flag("Flag grade")}</section></div>
+<section class="card"><div class="between"><h2>Transcript & evidence</h2>${a.recorded ? action("Preview playback", "play") : ""}</div>
+<strong>${prompts[a.subject][0]}</strong><p id="excerpt">00:18 · “${evidence}”</p>
+<p>Correctness · ${scores[0]}/5. ${design ? "Caching reduces repeated reads." : a.subject === "Python" ? "The list preserves order while the set tracks membership." : "You identified the retained scope."}</p>
+<p>Reasoning · ${scores[1]}/5. You connected the technique to its purpose. Completeness · ${scores[2]}/5. ${gap} Clarity · 4/5. Your example used precise terms.</p>${flag("Flag transcript error")}</section>
+${a.code ? '<section class="card"><h2>Coding feedback</h2><p>Visible and hidden tests · 5/5 (60%)</p><p>Code quality · 4/5 (25%)</p><p>Spoken explanation · 3/5 (15%)</p><strong>4.45 / 5 · Explain the memory trade-off next time.</strong></section>' : ""}`
+}
+<div class="between">${next("Practice again", test ? "test" : "interview")}${action("Rate feedback", "feedback")}</div>`;
+      }
+      function history() {
+        return `${heading("Practice history", "Compare attempts and revisit your feedback.")}<section class="card"><h2>Scores over time</h2>
+<div style="display:flex;gap:14px;align-items:end;overflow:auto;padding-top:10px">${attempts
+          .slice(0, 8)
+          .reverse()
+          .map(
+            (a) =>
+              `<div class="center" style="flex:1;min-width:66px">${a.score}%<div style="background:var(--blue);height:${a.score * 1.5}px;border-radius:9px 9px 0 0;margin:6px auto;width:65%"></div><small>${a.date}</small></div>`,
+          )
+          .join(
+            "",
+          )}</div></section><section class="card"><h2>All attempts</h2>${historyRows()}</section>`;
+      }
+      let catalog = Object.keys(subjects),
+        materials = ["Python fundamentals · Course notes"],
+        weights = [40, 25, 20, 15],
+        version = 1,
+        active = true;
+      const flags = [
+          "Python · Grade disputed",
+          "JavaScript · Ambiguous options",
+        ],
+        audit = ["Mira · Published Python rubric v1"];
+      function manage() {
+        return `${heading("Subjects & material", "Manage what candidates can practice.")}<section class="card"><div class="between"><h2>Subject catalog</h2>${action("Add subject", "addSubject", "primary")}</div>
+${catalog.map((x, i) => `<div class="between item"><div><strong>${escapeText(x)}</strong><br><small>${escapeText([...(subjects[x] || []), ...(draftTopics.get(x) || [])].join(" · ") || "Draft · Add content before publishing")}</small></div><div class="row">${action("Add topic", "topic:" + i, "link")}${action("Retire", "retire:" + i, "danger")}</div></div>`).join("")}
+</section><section class="card"><div class="between"><h2>Approved material</h2>${action("Add material", "material")}</div>${materials.map((x, i) => `<div class="between item">${escapeText(x)}${action("Retire", "remove:" + i, "link")}</div>`).join("")}</section>
+<section class="card"><h2>Question bank</h2><p>Python · 24 approved · 2 duplicates excluded · ${validated ? "1 validated" : "1 awaiting validation"}</p>${validated ? "" : action("Review draft", "draft")}</section>`;
+      }
+      function rubric() {
+        return `${heading("Scoring rubrics", "Python · Interview rubric v" + version + (active ? " · Active" : " · Retired"))}
+<form data-form="rubric" class="card stack"><p>Score each criterion from 0 to 5. Weights must total 100%.</p>
+${skills.map((s, i) => `<label>${s} (%)<input type="number" required min="0" max="100" value="${weights[i]}"></label>`).join("")}
+<div class="between">${active ? action("Retire version", "retireRubric", "danger") : ""}<button class="primary">Publish new version</button></div></form>`;
+      }
+      function queue() {
+        const admin = role === "Admin";
+        return `${heading(admin ? "Flagged items" : "Grade review", "Inspect the answer evidence against the original rubric.")}
+<section class="card">${admin ? flags.map((f, i) => `<div class="between item"><strong>${escapeText(f)}</strong>${action("Review", "inspect:" + i)}</div>`).join("") || "All flags resolved." : `<h2>Calibration sample</h2><p>Python · Interview #1042 · Intermediate</p>${action("Spot-check grade", "inspect:0", "primary")}`}</section>
+<section class="card"><h2>${admin ? "Audit trail" : "Reviewer notes"}</h2>${audit.map((line) => `<div class="item">${escapeText(line)}</div>`).join("")}</section>`;
+      }
+      let flagIndex = 0;
+      function inspect() {
+        const question =
+          role === "Admin" && flags[flagIndex]?.includes("Ambiguous");
+        return `${heading(question ? "Review question" : "Review grade", role === "Admin" ? escapeText(flags[flagIndex]) : "Independent spot-check · #1042")}
+<section class="card stack">${question ? "<h2>Which declaration creates a variable?</h2><p>Options · var, let, const, all three</p><p>Reported issue · Multiple choices could be defended.</p>" : `<h2>How do you preserve insertion order?</h2><p>“I keep the result in a list and use a set to track duplicates.”</p><strong>Technical correctness · AI score 4/5</strong><p>The answer uses both structures correctly. Review whether the missing complexity discussion belongs under depth.</p><small>Model demo-v2 · Prompt interview-grading-v1 · Rubric v1</small>`}</section>
+<form class="card stack" data-form="decision">${question ? choices("Decision", ["Retire question", "Keep question"]) : choices(role === "Admin" ? "Corrected score" : "Expert score", [0, 1, 2, 3, 4, 5], 4)}
+<label>Reason<textarea rows="3" required></textarea></label><div class="between">${link("Cancel", "queue")}<button class="primary">${role === "Admin" ? "Save & resolve" : "Save calibration"}</button></div></form>`;
+      }
+      const pages = {
+        home,
+        history,
+        interview: () => setup(false),
+        test: () => setup(true),
+        devices,
+        live,
+        code: editor,
+        quiz,
+        review,
+        report,
+        manage,
+        rubric,
+        queue,
+        inspect,
+        account: () =>
+          `${heading("Account")}<div class="card stack"><h2>${role === "Candidate" ? "Maya Patel" : role}</h2><p>${role === "Candidate" ? "maya" : role.toLowerCase()}@example.com · ${role}</p><div class="between"><strong>Recordings · Sample 30-day retention</strong>${action("Request deletion", "delete", "danger")}</div>${action(icon("exit") + " Log out", "out")}</div>`,
+      };
+      function go(target) {
+        if (location.hash === "#" + target) render();
+        else location.hash = target;
+      }
+      function render() {
+        window.speechSynthesis?.cancel();
+        clearInterval(timer);
+        modal.close();
+        page = location.hash.slice(1).split("/")[0] || "login";
+        if (["login", "signup", "logout", "reset"].includes(page)) {
+          app.innerHTML = auth(page);
+          showSlide(slide);
+          $("#password")
+            ?.parentElement.querySelector("button")
+            .setAttribute("aria-label", "Show password");
+        } else {
+          if (
+            !Object.hasOwn(pages, page) ||
+            (["review", "quiz"].includes(page) && !bank[step]) ||
+            (page === "inspect" && role === "Admin" && !flags[flagIndex])
+          )
+            return go("home");
+          if (["manage", "rubric"].includes(page)) role = "Admin";
+          if (["queue", "inspect"].includes(page) && role === "Candidate")
+            role = "Reviewer";
+          if (
+            !["queue", "inspect", "manage", "rubric", "account"].includes(page)
+          )
+            role = "Candidate";
+          const menu =
+            role === "Candidate"
+              ? {
+                  home: "Dashboard",
+                  interview: "Interview",
+                  test: "MCQ test",
+                  history: "History",
+                }
+              : role === "Admin"
+                ? {
+                    manage: "Subjects",
+                    rubric: "Rubrics",
+                    queue: "Flags & audit",
+                  }
+                : { queue: "Review queue" };
+          const activePage =
+            {
+              live: "interview",
+              devices: "interview",
+              code: "interview",
+              quiz: "test",
+              review: "test",
+              report: "history",
+              inspect: "queue",
+            }[page] || page;
+          app.innerHTML = `<header>${brand.replace("#login", "#" + Object.keys(menu)[0])}<nav>${Object.entries(
+            menu,
+          )
+            .map(([k, v]) => link(v, k, k === activePage ? "active" : ""))
+            .join(
+              "",
+            )}</nav><div class="row">${link(icon("user") + " " + role, "account", "button")}${action(icon("exit"), "out", "link")}</div></header>
+<main class="stack ${["home", "history", "manage", "report"].includes(page) ? "" : "narrow"}">${pages[page]()}</main>
+<footer class="between"><small>Interactive mockup · Sample data</small>${roles}</footer>`;
+          $('[data-action="out"]').setAttribute("aria-label", "Log out");
+          if (page === "code") $(".code").value = sampleCode[$("select").value];
+          if ($("#clock")) startClock();
+        }
+        document.title =
+          (app.querySelector("h1")?.textContent || page) +
+          " · Interview Simulator";
+        window.scrollTo(0, 0);
+      }
+      let deadline;
+      function startClock() {
+        const test = ["review", "quiz"].includes(page);
+        function tick() {
+          remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          $("#clock").textContent =
+            Math.floor(remaining / 60) +
+            ":" +
+            String(remaining % 60).padStart(2, "0");
+          if (!remaining) {
+            clearInterval(timer);
+            if (test) submitTest();
+            else handle("finish");
+          }
+        }
+        timer = setInterval(tick, 500);
+        tick();
+      }
+      function save(result) {
+        clearInterval(timer);
+        attempts.unshift({ subject, level, date: "Just now", ...result });
+        go("report/0");
+      }
+      function submitTest() {
+        const correct = bank.filter((q, i) => q[2] === answers[i]).length;
+        save({
+          kind: "MCQ",
+          score: Math.round((100 * correct) / count),
+          bank,
+          answers,
+        });
+      }
+      function popup(title, body, buttons = "", form = "close") {
+        modal.innerHTML = `<form class="stack" data-form="${form}"><h2 id="dialogTitle">${title}</h2>${body}<div class="row">${buttons}${action("Close", "close", "link")}</div></form>`;
+        modal.showModal();
+      }
+      function notify(message) {
+        clearTimeout(toast);
+        $("#notice").textContent = message;
+        toast = setTimeout(() => ($("#notice").textContent = ""), 3500);
+      }
+      function speak(words) {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(words));
+        } else notify(words);
+      }
+      let saved = {
+        subject,
+        level,
+        duration,
+        step,
+        remaining: 720,
+        recorded: false,
+      };
+      const formButton = (text) => `<button class="primary">${text}</button>`;
+      function handle(id) {
+        const [key, arg] = id.split(":");
+        const index = Number(arg);
+        switch (key) {
+          case "slide":
+            slide = index;
+            showSlide(index);
+            break;
+          case "eye": {
+            const password = $("#password");
+            password.type = password.type === "text" ? "password" : "text";
+            $(".password button").setAttribute(
+              "aria-label",
+              password.type === "text" ? "Show password" : "Hide password",
+            );
+            break;
+          }
+          case "roles":
+            popup(
+              "Explore mockups",
+              '<p>Choose a sample workspace. Changes last until you refresh. Use fictional details only.</p><div class="stack">' +
+                ["Candidate", "Admin", "Reviewer"]
+                  .map((r) => action(r, "role:" + r))
+                  .join("") +
+                link("Sign up", "signup") +
+                link("Log in", "login") +
+                link("Logged out", "logout") +
+                "</div>",
+            );
+            break;
+          case "role":
+            modal.close();
+            role = arg;
+            go({ Candidate: "home", Admin: "manage", Reviewer: "queue" }[role]);
+            break;
+          case "sso":
+            popup(
+              "Continue with Google",
+              "<p>Sample account · maya@example.com</p>",
+              next("Continue as Maya", "home"),
+            );
+            break;
+          case "close":
+            modal.close();
+            break;
+          case "out":
+            popup(
+              "Log out?",
+              "<p>Log out of this practice workspace?</p>",
+              link("Log out", "logout", "button primary"),
+            );
+            break;
+          case "delete":
+            popup(
+              "Request deletion?",
+              "<p>Ask to remove your saved interview recordings.</p>",
+              formButton("Confirm request"),
+              "deletion",
+            );
+            break;
+          case "flag":
+            popup(
+              "Report an issue",
+              choices("Issue", [
+                "Question is unclear",
+                "Wrong grade",
+                "Transcript error",
+                "Other",
+              ]) + field("What should we review?"),
+              formButton("Send for review"),
+              "flag",
+            );
+            break;
+          case "resume":
+            ({ subject, level, duration, step, remaining, recorded } = saved);
+            deadline = Date.now() + remaining * 1000;
+            paused = false;
+            go(saved.screen || "live");
+            break;
+          case "retest":
+            notify("Sample device checks passed");
+            break;
+          case "speak":
+            speak(prompts[subject][step]);
+            break;
+          case "pause":
+            paused = true;
+            saved = {
+              subject,
+              level,
+              duration,
+              step,
+              remaining,
+              recorded,
+              screen: page,
+            };
+            go("home");
+            break;
+          case "answer":
+            step++;
+            render();
+            break;
+          case "code":
+            go("code");
+            break;
+          case "run":
+            $("#result").textContent =
+              $(".code").value.trim() === sampleCode[$("select").value]
+                ? "Sample passed · [3, 1] · Simulated"
+                : "Edited code · Execution unavailable in preview";
+            break;
+          case "follow":
+            popup(
+              "Spoken follow-up",
+              "<p>What is the time complexity of your approach?</p>",
+            );
+            speak("What is the time complexity of your approach?");
+            break;
+          case "finish":
+            paused = false;
+            save({
+              kind: "Interview",
+              score: Math.round(
+                weights.reduce((sum, w, i) => sum + w * [5, 4, 3, 4][i], 0) / 5,
+              ),
+              weights,
+              recorded,
+              code: page === "code",
+            });
+            break;
+          case "previous":
+            step--;
+            render();
+            break;
+          case "advance":
+            if (step === count - 1) go("review");
+            else {
+              step++;
+              render();
+            }
+            break;
+          case "edit":
+            step = index;
+            go("quiz");
+            break;
+          case "submit":
+            submitTest();
+            break;
+          case "print":
+            window.print();
+            break;
+          case "feedback":
+            popup(
+              "Was this report helpful?",
+              choices("Your rating", ["Yes", "Partly", "No"]),
+              formButton("Save feedback"),
+              "feedback",
+            );
+            break;
+          case "play":
+            popup(
+              "Recording preview",
+              `<div class="stage">${wave}<small>00:18 / 00:46 · Sample playback</small></div><p>Transcript excerpt · “${$("#excerpt")?.textContent || "Sample answer"}”</p>`,
+            );
+            break;
+          case "addSubject":
+            popup(
+              "New subject",
+              field("Subject name"),
+              formButton("Create draft"),
+              "addSubject",
+            );
+            break;
+          case "topic":
+            popup(
+              "New topic",
+              field("Topic name"),
+              formButton("Add topic"),
+              id,
+            );
+            break;
+          case "retire":
+          case "remove":
+            popup(
+              "Retire this item?",
+              "<p>Past attempts retain their original version.</p>",
+              formButton("Retire"),
+              id,
+            );
+            break;
+          case "material":
+            popup(
+              "Approve material",
+              choices("Subject", catalog, catalog[0]) + field("Source title"),
+              formButton("Approve"),
+              "material",
+            );
+            break;
+          case "retireRubric":
+            active = false;
+            audit.unshift("Admin · Retired rubric v" + version);
+            render();
+            break;
+          case "draft":
+            popup(
+              "Review draft",
+              "<p>Which type stores unique items?</p><p>list · tuple · set · str</p><strong>Key · set</strong><p>Source · Python course notes<br>Second check · Pending</p>",
+              formButton("Validate draft"),
+              "validate",
+            );
+            break;
+          case "inspect":
+            flagIndex = index;
+            go("inspect");
+            break;
+        }
+      }
+      const field = (label) =>
+        `<label>${label}<input required name="detail" maxlength="150" pattern=".*\\S.*"></label>`;
+      function submit(form) {
+        const data = new FormData(form);
+        const [name, n] = form.dataset.form.split(":");
+        const detail = data.get("detail")?.trim();
+        modal.close();
+        switch (name) {
+          case "login":
+          case "signup":
+            go("home");
+            return;
+          case "reset":
+            popup(
+              "Check your inbox",
+              "<p>Preview complete. A real reset email would contain a secure link.</p>",
+              next("Back to log in", "login"),
+            );
+            return;
+          case "test":
+          case "interview":
+            subject = data.get("Subject");
+            level = data.get("Difficulty") || data.get("Level");
+            if (name === "interview") {
+              duration = parseInt(data.get("Duration"));
+              go("devices");
+              return;
+            }
+            topic = data.get("Topic");
+            count = Number(data.get("Questions"));
+            bank =
+              topic === "All topics"
+                ? questions[subject].slice(0, count)
+                : [questions[subject][subjects[subject].indexOf(topic)]];
+            answers = [];
+            step = 0;
+            deadline = Date.now() + count * 60000;
+            go("quiz");
+            return;
+          case "devices":
+            recorded = data.has("record");
+            step = 0;
+            paused = false;
+            deadline = Date.now() + duration * 60000;
+            go("live");
+            return;
+          case "deletion":
+            notify("Sample deletion request received");
+            return;
+          case "feedback":
+            notify("Feedback saved in preview");
+            return;
+          case "flag":
+            flags.unshift(
+              (page === "report"
+                ? attempts[Number(location.hash.split("/")[1] || 0)]?.subject
+                : subject) +
+                " · " +
+                data.get("Issue") +
+                " · " +
+                detail,
+            );
+            notify("Added to the admin review queue");
+            return;
+          case "addSubject":
+            if (catalog.includes(detail))
+              return notify("Subject already exists");
+            catalog.push(detail);
+            break;
+          case "topic": {
+            const entry = catalog[n];
+            draftTopics.set(entry, [...(draftTopics.get(entry) || []), detail]);
+            break;
+          }
+          case "material":
+            materials.push(data.get("Subject") + " · " + detail);
+            break;
+          case "retire":
+            audit.unshift("Admin · Retired " + catalog.splice(n, 1)[0]);
+            break;
+          case "remove":
+            audit.unshift("Admin · Retired " + materials.splice(n, 1)[0]);
+            break;
+          case "validate":
+            validated = true;
+            audit.unshift("Admin · Validated Python draft");
+            break;
+          case "rubric": {
+            const values = Array.from(form.querySelectorAll("input"), (x) =>
+              Number(x.value),
+            );
+            if (values.reduce((total, v) => total + v, 0) !== 100)
+              return notify("Weights must add up to 100%");
+            weights = values;
+            version++;
+            active = true;
+            audit.unshift("Admin · Published rubric v" + version);
+            break;
+          }
+          case "decision": {
+            const admin = role === "Admin";
+            const value = form.querySelector("select").value;
+            const entry = admin
+              ? flags.splice(flagIndex, 1)[0]
+              : "Python #1042";
+            audit.unshift(
+              role +
+                " · " +
+                entry +
+                " · " +
+                value +
+                (Number.isNaN(Number(value)) ? "" : "/5") +
+                " · " +
+                data.get("Reason") +
+                " · Just now",
+            );
+            go("queue");
+            return;
+          }
+          default:
+            return;
+        }
+        render();
+      }
+      const draftTopics = new Map();
+      let validated = false;
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-action]");
+        if (target) handle(target.dataset.action);
+        if (event.target.closest("dialog a")) modal.close();
+      });
+      document.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submit(event.target);
+      });
+      document.addEventListener("change", (event) => {
+        const { name, value } = event.target;
+        if (name === "answer") answers[step] = Number(value);
+        if (name === "Language") $(".code").value = sampleCode[value];
+        if (page === "test" && ["Subject", "Topic"].includes(name)) {
+          const form = new FormData($("form"));
+          subject = form.get("Subject");
+          level = form.get("Difficulty");
+          topic = name === "Subject" ? "All topics" : value;
+          count = topic === "All topics" ? 3 : 1;
+          render();
+        }
+      });
+      window.addEventListener("hashchange", render);
+      render();
+    </script>
+  </body>
+</html>

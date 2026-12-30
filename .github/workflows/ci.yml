@@ -57,7 +57,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/tools
-      - run: pnpm run lint:style
+      - name: Apply lint and formatting fixes
+        id: autofix
+        env:
+          SKIP: types
+        run: uv run --locked --all-packages pre-commit run --all-files
+      - name: Collect suggested fixes
+        if: failure() && steps.autofix.outcome == 'failure'
+        run: git diff --binary --output="$RUNNER_TEMP/lint-fixes.patch"
+      - name: Upload fixes for review
+        if: failure() && steps.autofix.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-fixes
+          path: ${{ runner.temp }}/lint-fixes.patch
+          if-no-files-found: ignore
 
   codeql:
     if: github.event.repository.visibility == 'public' || vars.ENABLE_CODEQL == 'true'

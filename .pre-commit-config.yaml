@@ -1,9 +1,30 @@
 repos:
   - repo: local
     hooks:
-      - id: lint
-        name: Lint and type-check the repository
-        entry: pnpm run lint
+      - id: ruff-check
+        name: Apply safe Python lint fixes
+        entry: uv run --locked --all-packages ruff check --fix --
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: Format Python
+        entry: uv run --locked --all-packages ruff format --
+        language: system
+        types_or: [python, pyi]
+      - id: eslint
+        name: Fix JavaScript lint issues
+        entry: pnpm exec eslint --fix --
+        language: system
+        files: '\.[cm]?js$'
+      - id: prettier
+        name: Format supported files
+        entry: pnpm exec prettier --write --ignore-unknown --
+        language: system
+        types: [text]
+        exclude: '(^|/)(pnpm-lock\.yaml|uv\.lock)$'
+      - id: types
+        name: Type-check the repository
+        entry: pnpm run types
         language: system
         pass_filenames: false
         always_run: true
