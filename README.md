@@ -24,6 +24,23 @@ installs the Git pre-commit hook, and copies `.env.example` to `.env` on first
 run. Rerun setup after pulling dependency changes. Keep secrets in `.env` and
 document new settings with safe example values in `.env.example`.
 
+## Run the API locally
+
+From the repository root in Git Bash or a POSIX shell, run
+
+```sh
+sh scripts/start-api.sh
+```
+
+The launcher uses uv to fetch Uvicorn on first run. Check liveness with
+`curl http://127.0.0.1:8000/health`. A running API returns HTTP 200 with
+`{"status":"ok"}` even when the database and other services are offline.
+
+Open [Swagger UI](http://127.0.0.1:8000/docs) to try the endpoint,
+[ReDoc](http://127.0.0.1:8000/redoc) to read the reference, or
+[OpenAPI JSON](http://127.0.0.1:8000/openapi.json) for the schema.
+Press Ctrl+C to stop the server.
+
 ## Check changes
 
 `pnpm run lint` runs Ruff lint and formatting checks, strict mypy type

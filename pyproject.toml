@@ -28,7 +28,14 @@ dev = [
 [tool.ruff.lint]
 extend-select = ["I"]
 
+[tool.pytest.ini_options]
+pythonpath = ["services/python/utils"]
+
+[tool.pyright]
+extraPaths = ["services/python/utils"]
+
 [tool.mypy]
+mypy_path = "services/python/utils"
 python_version = "3.11"
 strict = true
 exclude = '(^|/)(node_modules|build|dist|venv|env)/'

@@ -1,0 +1,43 @@
+# Local development logging for the Interview Simulator API.
+logging:
+  service: interview-api
+  environment: development
+  level: INFO
+  format: json
+
+  async:
+    enabled: true
+    queue_size: 10000
+    batch_size: 500
+    flush_interval_seconds: 5
+
+  context:
+    auto_capture: true
+    include_hostname: true
+    include_process_id: true
+    include_trace_id: true
+
+  partitioning:
+    enabled: true
+    strategy: composite
+    fields: [environment, service, year, month, day, hour, organization]
+
+  # Sinks inherit the global level unless overridden.
+  sinks:
+    console:
+      enabled: true
+    file:
+      enabled: true
+      path: logs/application.jsonl
+      max_size_mb: 100
+      backup_count: 10
+    sqlite:
+      enabled: true
+      path: logs/application.db
+
+  retention:
+    local_days: 7
+    archive_days: 365
+
+  redaction:
+    fields: [password, authorization, access_token, api_key]
